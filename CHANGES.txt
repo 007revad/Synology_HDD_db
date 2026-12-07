@@ -1,3 +1,6 @@
+v3.7.141
+- Bug fix for "ls: write error: Broken pipe" in DSM 7.4.1 Update 2.
+
 v3.7.140
 - Added NVMe volumes' package startup code to syno_hdd_db.sh to automatically start packages stopped by syno_hdd_shutdown.sh once the NVMe volume is available.
 - Added code to automatically reboot a 2nd time after a DSM major, minor or micro update if syno_hdd_db, with the --reboot option, is running from a boot-up scheduled task.

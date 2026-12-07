@@ -29,7 +29,7 @@
 # /var/packages/StorageManager/target/ui/storage_panel.js
 
 
-scriptver="v3.7.140"
+scriptver="v3.7.141"
 script=Synology_HDD_db
 repo="007revad/Synology_HDD_db"
 scriptname=syno_hdd_db
@@ -2658,7 +2658,8 @@ fi
 
 # Enable nvme support
 # shellcheck disable=SC2010  # Don't warn about "Don't use ls | grep"
-if ls /dev | grep -q nvme; then
+#if ls /dev | grep -q nvme; then  # Causes "ls: write error: Broken pipe" in DSM 7.4.1 Update 2.
+if ls /dev | grep nvme >/dev/null; then
     if [[ $m2 != "no" ]]; then
         # Check if nvme support is enabled
         setting="$(/usr/syno/bin/synogetkeyvalue $synoinfo supportnvme)"
@@ -2690,7 +2691,8 @@ fi
 
 # Enable m2 volume support
 # shellcheck disable=SC2010  # Don't warn about "Don't use ls | grep"
-if ls /dev | grep -q "nv[cm]"; then
+#if ls /dev | grep -q "nv[cm]"; then  # Causes "ls: write error: Broken pipe" in DSM 7.4.1 Update 2.
+if ls /dev | grep "nv[cm]" >/dev/null; then  
     if [[ $m2 != "no" ]]; then
         if [[ $m2exists == "yes" ]]; then
             # Check if m2 volume support is enabled
