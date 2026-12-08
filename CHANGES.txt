@@ -1,3 +1,8 @@
+v3.7.142
+- Bug fix for syno_hdd_shutdown.sh wrongly reporting "Don't store this script on an NVMe volume!" (exit 3) when the script is on a volume that is not in LVM (e.g. a single-volume pool with cachedev_N directly on an md device) and the NAS also has an NVMe volume. Issue #630
+  - The same wrong detection also caused syno_hdd_shutdown.sh to treat non-LVM HDD volumes as NVMe volumes.
+- Changed syno_hdd_db.sh and syno_hdd_shutdown.sh to find a volume's md device by following /sys/block/*/slaves, so NVMe volumes are detected correctly for LVM, non-LVM, SHR, encrypted, plain md and synorbd volumes.
+
 v3.7.141
 - Bug fix for "ls: write error: Broken pipe" in DSM 7.4.1 Update 2.
 

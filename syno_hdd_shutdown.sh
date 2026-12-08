@@ -10,7 +10,7 @@
 # Check running on DSM version that needs it
 # What to do if @database is on the NVMe volume?
 
-scriptver="v3.7.140"
+scriptver="v3.7.142"
 script=Synology_HDD_shutdown
 #repo="007revad/Synology_HDD_db"
 scriptname=syno_hdd_shutdown
@@ -93,10 +93,76 @@ scriptfile=$( basename -- "$source" )
 echo "Running from: ${scriptpath}/$scriptfile"
 
 # Warn if script located on M.2 drive
+# Print the kernel name (dm-N) of the device-mapper device called $1
+dm_kname(){ 
+    local d
+    for d in /sys/block/dm-*; do
+        if [[ -r $d/dm/name ]] && [[ $(<"$d/dm/name") == "$1" ]]; then
+            echo "${d##*/}"
+            return
+        fi
+    done
+}
+
+# Print the md device(s) underneath a kernel block device name (dm-N or mdN),
+# following any dm / LVM / cachedev / synorbd layers.
+# For a cachedev_N it only follows the volume's disk device, not the SSD cache.
+get_md(){ 
+    local s name disk lvname vg lv k
+    if [[ $1 == md* ]]; then
+        echo "$1"
+        return
+    fi
+    [[ -r /sys/block/$1/dm/name ]] && name=$(<"/sys/block/$1/dm/name")
+    if [[ $name == cachedev_* ]]; then
+        # "ssd dev (/dev/shared_cache_vg1/alloc_cache_1), disk dev (/dev/vg1/volume_1) ..."
+        disk=$(dmsetup table "$name" 2>/dev/null | sed -n 's/.*disk dev (\([^)]*\)).*/\1/p' | head -n 1)
+        lvname=""
+        case "$disk" in
+            /dev/md*)     get_md "${disk##*/}"; return ;;
+            /dev/mapper/*) lvname="${disk##*/}" ;;
+            /dev/*/*)     vg="${disk#/dev/}"; vg="${vg%%/*}"; lv="${disk##*/}"
+                          lvname="${vg//-/--}-${lv//-/--}" ;;  # dm names double any hyphens
+        esac
+        if [[ $lvname ]]; then
+            k=$(dm_kname "$lvname")
+            if [[ $k ]]; then
+                get_md "$k"
+                return
+            fi
+        fi
+        # Couldn't work out the disk device so fall through and follow all slaves
+    fi
+    for s in /sys/block/"$1"/slaves/*; do
+        [[ -e $s ]] && get_md "${s##*/}"
+    done
+}
+
+# Print the md device(s) underneath /volumeN
+# Works for LVM, non-LVM (cachedev on md), SHR, encrypted and plain md volumes
+vol_md(){ 
+    local src name k
+    src=$(df --output=source "/$1" | sed 1d)  # sed 1d = delete first line
+    name=$(basename "$(readlink -f "$src")")
+    if [[ $name != md* ]] && [[ $name != dm-* ]]; then
+        # /dev/mapper/cachedev_0 or /dev/vg1/volume_1 --> dm-N
+        k=$(dm_kname "$name")
+        [[ $k ]] && name="$k"
+    fi
+    get_md "$name"
+}
+
+# Return 0 if /volumeN is on an NVMe md array
+is_nvme_vol(){ 
+    local md
+    for md in $(vol_md "$1"); do
+        grep -E "^${md} " /proc/mdstat | grep -q nvme && return 0
+    done
+    return 1
+}
+
 scriptvol=$(echo "$scriptpath" | cut -d"/" -f2)
-vg=$(lvdisplay | grep /volume_"${scriptvol#volume}" | cut -d"/" -f3)
-md=$(pvdisplay | grep -B 1 -E '[ ]'"$vg" | grep /dev/ | cut -d"/" -f3)
-if cat /proc/mdstat | grep "$md" | grep nvme >/dev/null; then
+if [[ $scriptvol =~ ^volume[0-9]+$ ]] && is_nvme_vol "$scriptvol"; then
     echo "WARNING Don't store this script on an NVMe volume!"
     exit 3  # Script is stored on NVMe volume
 fi
@@ -327,9 +393,7 @@ readarray -t volumes_array_sorted < <(awk '{print $2}' /proc/mounts | grep -E '^
 nvme_vols=()
 nvme_vols_qty=0
 for vol in "${volumes_array_sorted[@]}"; do
-    vg=$(lvdisplay | grep /volume_"${vol#volume}" | cut -d"/" -f3)
-    md=$(pvdisplay | grep -B 1 -E '[ ]'"$vg" | grep /dev/ | cut -d"/" -f3)
-    if cat /proc/mdstat | grep "$md" | grep nvme >/dev/null; then
+    if is_nvme_vol "$vol"; then
         nvme_vols_qty=$((nvme_vols_qty +1))
         nvme_vols+=("/$vol")
     fi
