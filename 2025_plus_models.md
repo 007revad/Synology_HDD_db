@@ -20,7 +20,7 @@ Both 1 and 2 can be solved with [Synology HDD db](https://github.com/007revad/Sy
 |--------|--------------|--------|----------|
 | Setup the NAS with Synology drives | yes |  |  |
 | Setup the NAS with 3rd party SSDs | yes | Lots of warnings |  Remove warnings with [Synology HDD db](https://github.com/007revad/Synology_HDD_db) |
-| Setup the NAS with unverified 3rd party HDDs | **No!** |  | See <a href="#setting-up-a-new-2025-or-later-plus-model-with-only-unverified-hdds">Setup with unverifed HDDs</a> |
+| Setup the NAS with unverified 3rd party HDDs | **No!** |  | See <a href="#setting-up-a-new-2025-or-later-plus-model-with-only-unverified-hdds">Setup with unverified HDDs</a> |
 | Migrate unverified 3rd party drives from other Synology | yes | Lots of warnings | Remove warnings with [Synology HDD db](https://github.com/007revad/Synology_HDD_db) |
 | Migrate unverified 3rd party drives and NVMe cache from other Synology | yes | Lots of warnings | Remove warnings with [Synology HDD db](https://github.com/007revad/Synology_HDD_db) |
 | Replace migrated 3rd party drives with 3rd party drives | **No!** |  | Use [Synology HDD db](https://github.com/007revad/Synology_HDD_db) |
@@ -159,7 +159,7 @@ Then create the scheduled task:
     /opt/syno_hdd_db.sh -e
     ```
 8. Click **OK** > **OK** > type your password > **Submit** to save the scheduled task.
-9. Now select the scheduld task and click **Run** > **OK**.
+9. Now select the scheduled task and click **Run** > **OK**.
 10. Check your emails to make sure the scheduled task ran without any error.
 11. If Storage Manager is already open close then open it, or refresh the web page.
 12. You can now create your storage pool from Storage Manager.
