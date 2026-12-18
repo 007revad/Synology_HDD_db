@@ -10,6 +10,7 @@
 - [Asustor scripts and packages](#asustor)
 - [Synology docker](#synology-docker)
 - [Synology recovery](#synology-recovery)
+- [Synology Router packages](#synology-router-packages)
 - [Other Synology scripts and packages](#other-synology-scripts-and-packages)
 - [Synology hardware restrictions](#synology-hardware-restrictions)
 - [Synology 2025 plus models](#synology-2025-plus-models)
@@ -141,8 +142,10 @@
 - **<a href="https://github.com/007revad/Syno_Package_Source_Manager">Syno Package Source Manager</a>**
   - Synology package that allows you to disable and enable community package sources you have added to Package Center. It also allows adding known, working, package sources without having to type and paste anything in Package Center's settings.
 
-- **<a href="https://github.com/007revad/Syno_reduce_eMMC_wear>Syno reduce eMMC wear</a>**
+- **<a href="https://github.com/007revad/Syno_reduce_eMMC_wear">Syno reduce eMMC wear</a>**
   - Synology router package to reduce SRM writes to eMMC from 2.4 GB per day to 0.65 GB per day. It also shows eMMC life used and data written since the last boot.
+ 
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; [Back to Contents](#contents)
 
 ### Other Synology scripts and packages
 
